@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 class Plant:
     a_name: str = ""
     height_in_centimeters: float = 0
@@ -5,7 +6,7 @@ class Plant:
 
     def show(self) -> None:
         print(
-            f"{self.a_name}: "
+            f"{self.a_name.capitalize()}: "
             f"{self.height_in_centimeters:.1f}cm, "
             f"{self.age_in_days} days old"
         )
