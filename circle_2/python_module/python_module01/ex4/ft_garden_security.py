@@ -41,6 +41,7 @@ class Plant:
             self._age = age
             print(f"Age updated: {self._age} days")
 
+
 if __name__ == "__main__":
     print("=== Garden Security System ===")
     rose = Plant("Rose", 15.0, 10)
