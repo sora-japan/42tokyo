@@ -5,8 +5,8 @@ def input_temperature(temp_str: str) -> int:
 
 def test_temperature() -> None:
     print("Input data is '25'")
-    input_temperature("25")
-    print("Temperature is now 25°C")
+    temp = input_temperature("25")
+    print(f"Temperature is now {temp}°C")
     print()
     print("Input data is 'abc'")
     try:

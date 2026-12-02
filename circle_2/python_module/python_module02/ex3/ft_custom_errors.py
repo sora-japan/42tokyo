@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
 class GardenError(Exception):
-    def __init__(self, message="Unknown garden error"):
+    def __init__(self, message: str = "Unknown garden error") -> None:
         super().__init__(message)
 
 
 class PlantError(GardenError):
-    def __init__(self, message="Unknown plant error"):
+    def __init__(self, message: str = "Unknown plant error") -> None:
         super().__init__(message)
 
 
 class WaterError(GardenError):
-    def __init__(self, message="Unknown water error"):
+    def __init__(self, message: str = "Unknown water error") -> None:
         super().__init__(message)
 
 
-def check_plant():
+def check_plant() -> None:
     raise PlantError("The tomato plant is wilting!")
 
 
-def check_water():
+def check_water() -> None:
     raise WaterError("Not enough water in the tank!")
 
 
-if __name__ == "__main__":
+def test_custom_errors() -> None:
     print("=== Custom Garden Errors Demo ===")
     print("\nTesting PlantError...")
     try:
@@ -44,3 +44,7 @@ if __name__ == "__main__":
     except GardenError as e:
         print(f"Caught GardenError: {e}")
     print("\nAll custom error types work correctly!")
+
+
+if __name__ == "__main__":
+    test_custom_errors()
