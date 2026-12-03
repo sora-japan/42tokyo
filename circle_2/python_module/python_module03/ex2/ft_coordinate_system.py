@@ -7,7 +7,9 @@ def get_player_pos() -> tuple[float, float, float]:
             "Enter new coordinates as floats in format 'x,y,z': "
         )
         parts = user_input.split(",")
-        if len(parts) != 3:
+        try:
+            _, _, _ = parts
+        except ValueError:
             print("Invalid syntax")
             continue
         values: list[float] = []
@@ -29,7 +31,7 @@ def get_distance(
     return math.sqrt(dx**2 + dy**2 + dz**2)
 
 
-if __name__ == "__main__":
+def main() -> None:
     print("=== Game Coordinate System ===")
     print()
     print("Get a first set of coordinates")
@@ -45,3 +47,10 @@ if __name__ == "__main__":
     print(
         f"Distance between the 2 sets of coordinates: {round(dist_between, 4)}"
     )
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (EOFError, KeyboardInterrupt):
+        print("\nInput cancelled. Exiting.")
