@@ -1,8 +1,7 @@
-import typing
 import random
+import typing
 
-
-players = [
+PLAYERS = [
     "bob",
     "alice",
     "dylan",
@@ -10,7 +9,7 @@ players = [
 ]
 
 
-actions = [
+ACTIONS = [
     "run",
     "eat",
     "sleep",
@@ -41,7 +40,7 @@ def consume_event(
 
 def main() -> None:
     print("=== Game Data Stream Processor ===")
-    gen = gen_event(players, actions)
+    gen = gen_event(PLAYERS, ACTIONS)
     for i in range(1000):
         event = next(gen)
         print(f"Event {i}: Player {event[0]} did action {event[1]}")
