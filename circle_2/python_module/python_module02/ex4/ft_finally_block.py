@@ -10,31 +10,33 @@ class PlantError(GardenError):
 
 
 def water_plant(plant_name: str) -> None:
-    if plant_name != "" and plant_name[0] == plant_name[0].capitalize():
+    if plant_name != "" and plant_name == plant_name.capitalize():
         print(f"Watering {plant_name}: [OK]")
     else:
         raise PlantError(f"Invalid plant name to water: '{plant_name}'")
 
 
-def test_watering_system(plant_names: list[str]) -> None:
-    print("Opening watering system")
-    try:
-        for plant in plant_names:
-            water_plant(plant)
-    except PlantError as e:
-        print(f"Caught PlantError: {e}")
-        print(".. ending tests and returning to main")
-        return
-    finally:
-        print("Closing watering system")
+def test_watering_system() -> None:
+    tests = [
+        ("valid", ["Tomato", "Lettuce", "Carrots"]),
+        ("invalid", ["Tomato", "lettuce"]),
+    ]
+    for label, plants in tests:
+        print(f"Testing {label} plants...")
+        print("Opening watering system")
+        try:
+            for plant in plants:
+                water_plant(plant)
+        except PlantError as e:
+            print(f"Caught PlantError: {e}")
+            print(".. ending tests and returning to main")
+            return
+        finally:
+            print("Closing watering system")
+        print()
 
 
 if __name__ == "__main__":
     print("=== Garden Watering System ===\n")
-    print("Testing valid plants...")
-    test_watering_system(["Tomato", "Lettuce", "Carrots"])
-
-    print("\nTesting invalid plants...")
-    test_watering_system(["Tomato", "lettuce"])
-
+    test_watering_system()
     print("\nCleanup always happens, even with errors!")
