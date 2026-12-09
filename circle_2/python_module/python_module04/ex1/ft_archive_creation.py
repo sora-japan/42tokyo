@@ -47,6 +47,7 @@ def save_archive(filename: str, text: str) -> None:
 
     try:
         f.write(text)
+        f.close()
         print(f"Data saved in file '{filename}'.")
     except OSError as e:
         print(f"Error writing file '{filename}': {e}")

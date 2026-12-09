@@ -52,6 +52,7 @@ def save_archive(filename: str, text: str) -> None:
 
     try:
         f.write(text)
+        f.flush()
         print(f"Data saved in file '{filename}'.")
     except OSError as e:
         sys.stdout.flush()
