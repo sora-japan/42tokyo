@@ -1,5 +1,13 @@
 import os
-from dotenv import load_dotenv
+import sys
+
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    print("ERROR: python-dotenv is not installed.", file=sys.stderr)
+    print("Activate your virtual environment, then run:", file=sys.stderr)
+    print("pip install -r requirements.txt", file=sys.stderr)
+    sys.exit(1)
 
 BASE_DIR = os.path.dirname(os.path.realpath(__file__))
 GITIGNORE_PATH = os.path.join(BASE_DIR, ".gitignore")
@@ -15,7 +23,7 @@ SETTINGS: list[str] = [
 
 def is_env_ignored() -> bool:
     try:
-        with open(GITIGNORE_PATH, "r") as f:
+        with open(GITIGNORE_PATH, "r", encoding="utf-8") as f:
             for line in f:
                 if ".env" == line.strip():
                     return True
@@ -24,22 +32,22 @@ def is_env_ignored() -> bool:
         return False
 
 
-def main() -> None:
-    print()
-    print("ORACLE STATUS: Consulting the configuration...")
-
-    if load_dotenv() is False:
-        print("No settings loaded from .env")
-
+def find_missing() -> list[str]:
     missing: list[str] = []
     for name in SETTINGS:
         if not os.getenv(name):
             missing.append(name)
+    return missing
 
+
+def get_mode() -> str:
     matrix_mode = os.getenv("MATRIX_MODE")
     if not matrix_mode:
         matrix_mode = "development"
+    return matrix_mode
 
+
+def print_config(matrix_mode: str) -> None:
     database_url = os.getenv("DATABASE_URL")
     if not database_url:
         database_status = "Not configured"
@@ -72,14 +80,19 @@ def main() -> None:
     print(f"Log Level: {log_level}")
     print(f"Remote Network: {line}")
 
-    if missing:
-        if matrix_mode == "production":
-            level = "CRITICAL"
-        else:
-            level = "WARNING"
-        for miss in missing:
-            print(f"[{level}] {miss} is not set")
 
+def print_warnings(missing: list[str], matrix_mode: str) -> None:
+    if not missing:
+        return
+    if matrix_mode == "production":
+        level = "CRITICAL"
+    else:
+        level = "WARNING"
+    for miss in missing:
+        print(f"[{level}] {miss} is not set")
+
+
+def print_security_check() -> None:
     print()
     print("Configuration security check:")
     print("[OK] No hardcoded secrets detected")
@@ -88,6 +101,21 @@ def main() -> None:
     else:
         print("[WARNING] .env is not ignored by git")
     print("[OK] Production overrides available")
+
+
+def main() -> None:
+    print()
+    print("ORACLE STATUS: Consulting the configuration...")
+
+    if load_dotenv() is False:
+        print("No settings loaded from .env")
+
+    missing = find_missing()
+    matrix_mode = get_mode()
+
+    print_config(matrix_mode)
+    print_warnings(missing, matrix_mode)
+    print_security_check()
 
     if not missing:
         print()
