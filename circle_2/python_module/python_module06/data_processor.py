@@ -1,0 +1,81 @@
+from abc import ABC, abstractmethod
+from typing import Any
+
+
+class DataProcessor(ABC):
+    def __init__(self) -> None:
+        self._storage: list[tuple[int, str]] = []
+        self._count: int = 0
+
+    @abstractmethod
+    def validate(self, data: Any) -> bool:
+        pass
+
+    @abstractmethod
+    def ingest(self, data: Any) -> None:
+        pass
+
+    def output(self) -> tuple[int, str]:
+        if not self._storage:
+            raise IndexError("No data left on processor")
+        return self._storage.pop(0)
+
+    def remaining(self) -> int:
+        return len(self._storage)
+
+
+class NumericProcessor(DataProcessor):
+    def _is_number(self, value: Any) -> bool:
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+    def validate(self, data: Any) -> bool:
+        if isinstance(data, list):
+            for item in data:
+                if not self._is_number(item):
+                    return False
+            return True
+        return self._is_number(data)
+
+    def ingest(self, data: int | float | list[int | float]) -> None:
+        if not self.validate(data):
+            raise ValueError("Improper numeric data")
+        if not isinstance(data, list):
+            items = [data]
+        else:
+            items = data
+        for item in items:
+            self._storage.append((self._count, str(item)))
+            self._count += 1
+
+
+class TextProcessor(DataProcessor):
+    pass
+
+
+class LogProcessor(DataProcessor):
+    pass
+
+
+if __name__ == "__main__":
+    proc = NumericProcessor()
+    print(proc.validate(42), proc.validate("Hello"), proc.validate([1, 2.5]))
+    proc.ingest([1, 2, 3])
+    print(proc.output())  # (0, '1') になれば OK
+    print(proc.output())  # (1, '2')
+    for item in [1, 2.5]:
+        if not isinstance(item, (int, float)):
+            print("ダメな要素:", item)  # 何も表示されなければ OK
+    print("===" * 30)
+
+    proc = NumericProcessor()
+    proc.ingest([1, 2])
+    print(proc.remaining())  # 2
+    print(proc.output())  # (0, '1')
+    print(proc.output())  # (1, '2')
+    print(proc.remaining())  # 0
+    try:
+        proc.output()
+    except IndexError as e:
+        print(
+            f"Got exception: {e}"
+        )  # Got exception: No data left on processor
