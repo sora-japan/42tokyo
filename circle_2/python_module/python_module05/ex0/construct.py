@@ -8,6 +8,7 @@ def main() -> None:
     current_path = sys.prefix
     base_path = sys.base_prefix
     path = sys.executable
+    global_packages = site.getsitepackages([base_path])[0]
     if current_path == base_path:
         print("LABORATORY STATUS: You are working in the open")
         print()
@@ -36,6 +37,9 @@ def main() -> None:
         print()
         print("Reagent installation path:")
         print(site.getsitepackages()[0])
+        print()
+        print("Global package path (not used here):")
+        print(global_packages)
 
 
 if __name__ == "__main__":
