@@ -44,6 +44,10 @@ def get_mode() -> str:
     matrix_mode = os.getenv("MATRIX_MODE")
     if not matrix_mode:
         matrix_mode = "development"
+    elif matrix_mode not in ("development", "production"):
+        print(f"[WARNING] Unknown MATRIX_MODE: {matrix_mode}")
+        print("Falling back to development")
+        matrix_mode = "development"
     return matrix_mode
 
 
