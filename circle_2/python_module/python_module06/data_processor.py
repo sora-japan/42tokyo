@@ -23,6 +23,11 @@ class DataProcessor(ABC):
     def remaining(self) -> int:
         return len(self._storage)
 
+    def _store(self, items: list[str]) -> None:
+        for item in items:
+            self._storage.append((self._count, item))
+            self._count += 1
+
 
 class NumericProcessor(DataProcessor):
     def _is_number(self, value: Any) -> bool:
@@ -39,21 +44,33 @@ class NumericProcessor(DataProcessor):
     def ingest(self, data: int | float | list[int | float]) -> None:
         if not self.validate(data):
             raise ValueError("Improper numeric data")
-        if not isinstance(data, list):
-            items = [data]
-        else:
-            items = data
-        for item in items:
-            self._storage.append((self._count, str(item)))
-            self._count += 1
+        values = data if isinstance(data, list) else [data]
+        items = [str(item) for item in values]
+        self._store(items)
 
 
 class TextProcessor(DataProcessor):
-    pass
+    def validate(self, data: Any) -> bool:
+        if isinstance(data, list):
+            for item in data:
+                if not isinstance(item, str):
+                    return False
+            return True
+        return isinstance(data, str)
+
+    def ingest(self, data: str | list[str]) -> None:
+        if not self.validate(data):
+            raise ValueError("Improper string data")
+        items = data if isinstance(data, list) else [data]
+        self._store(items)
 
 
 class LogProcessor(DataProcessor):
     pass
+
+
+def main() -> None:
+    print("=== Code Nexus - Data Processor ===")
 
 
 if __name__ == "__main__":
@@ -79,3 +96,10 @@ if __name__ == "__main__":
         print(
             f"Got exception: {e}"
         )  # Got exception: No data left on processor
+
+    print("===" * 30)
+    proc = TextProcessor()
+    print(proc.validate(42), proc.validate("Hello"), proc.validate([1, 2.5]))
+    proc.ingest(["ccc", "aaa", "bbb"])
+    print(proc.output())
+    print(proc.output())
