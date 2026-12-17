@@ -90,48 +90,59 @@ class LogProcessor(DataProcessor):
         self._store(items)
 
 
+def test_numeric() -> None:
+    print("\nTesting Numeric Processor...")
+    numeric = NumericProcessor()
+    print(f" Trying to validate input '42': {numeric.validate(42)}")
+    print(f" Trying to validate input 'Hello': {numeric.validate('Hello')}")
+    print(" Test invalid ingestion of string 'foo' without prior validation:")
+    try:
+        numeric.ingest("foo")
+    except ValueError as e:
+        print(f" Got exception: {e}")
+    numbers: list[int | float] = [1, 2, 3, 4, 5]
+    print(f" Processing data: {numbers}")
+    numeric.ingest(numbers)
+    print(" Extracting 3 values...")
+    for _ in range(3):
+        rank, value = numeric.output()
+        print(f" Numeric value {rank}: {value}")
+
+
+def test_text() -> None:
+    print("\nTesting Text Processor...")
+    text = TextProcessor()
+    print(f" Trying to validate input '42': {text.validate(42)}")
+    words = ["Hello", "Nexus", "World"]
+    print(f" Processing data: {words}")
+    text.ingest(words)
+    print(" Extracting 1 value...")
+    rank, value = text.output()
+    print(f" Text value {rank}: {value}")
+
+
+def test_log() -> None:
+    print("\nTesting Log Processor...")
+    log = LogProcessor()
+    print(f" Trying to validate input 'Hello': {log.validate('Hello')}")
+    logs = [
+        {"log_level": "NOTICE", "log_message": "Connection to server"},
+        {"log_level": "ERROR", "log_message": "Unauthorized access!!"},
+    ]
+    print(f" Processing data: {logs}")
+    log.ingest(logs)
+    print(" Extracting 2 values...")
+    for _ in range(2):
+        rank, value = log.output()
+        print(f" Log entry {rank}: {value}")
+
+
 def main() -> None:
     print("=== Code Nexus - Data Processor ===")
+    test_numeric()
+    test_text()
+    test_log()
 
 
 if __name__ == "__main__":
-    proc = NumericProcessor()
-    print(proc.validate(42), proc.validate("Hello"), proc.validate([1, 2.5]))
-    proc.ingest([1, 2, 3])
-    print(proc.output())  # (0, '1') になれば OK
-    print(proc.output())  # (1, '2')
-    for item in [1, 2.5]:
-        if not isinstance(item, (int, float)):
-            print("ダメな要素:", item)  # 何も表示されなければ OK
-    print("===" * 30)
-
-    proc = NumericProcessor()
-    proc.ingest([1, 2])
-    print(proc.remaining())  # 2
-    print(proc.output())  # (0, '1')
-    print(proc.output())  # (1, '2')
-    print(proc.remaining())  # 0
-    try:
-        proc.output()
-    except IndexError as e:
-        print(
-            f"Got exception: {e}"
-        )  # Got exception: No data left on processor
-
-    print("===" * 30)
-    proc = TextProcessor()
-    print(proc.validate(42), proc.validate("Hello"), proc.validate([1, 2.5]))
-    proc.ingest(["ccc", "aaa", "bbb"])
-    print(proc.output())
-    print(proc.output())
-
-    print("===" * 30)
-    log = LogProcessor()
-    log.ingest(
-        [
-            {"log_level": "NOTICE", "log_message": "Connection to server"},
-            {"log_level": "ERROR", "log_message": "Unauthorized access!!"},
-        ]
-    )
-    print(log.output())
-    print(log.output())
+    main()
