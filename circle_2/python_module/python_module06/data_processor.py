@@ -66,7 +66,28 @@ class TextProcessor(DataProcessor):
 
 
 class LogProcessor(DataProcessor):
-    pass
+    def _is_log(self, value: Any) -> bool:
+        if not isinstance(value, dict):
+            return False
+        for key, val in value.items():
+            if not isinstance(key, str) or not isinstance(val, str):
+                return False
+        return True
+
+    def validate(self, data: Any) -> bool:
+        if isinstance(data, list):
+            for item in data:
+                if not self._is_log(item):
+                    return False
+            return True
+        return self._is_log(data)
+
+    def ingest(self, data: dict[str, str] | list[dict[str, str]]) -> None:
+        if not self.validate(data):
+            raise ValueError("Improper log data")
+        values = data if isinstance(data, list) else [data]
+        items = [": ".join(item.values()) for item in values]
+        self._store(items)
 
 
 def main() -> None:
@@ -103,3 +124,14 @@ if __name__ == "__main__":
     proc.ingest(["ccc", "aaa", "bbb"])
     print(proc.output())
     print(proc.output())
+
+    print("===" * 30)
+    log = LogProcessor()
+    log.ingest(
+        [
+            {"log_level": "NOTICE", "log_message": "Connection to server"},
+            {"log_level": "ERROR", "log_message": "Unauthorized access!!"},
+        ]
+    )
+    print(log.output())
+    print(log.output())
