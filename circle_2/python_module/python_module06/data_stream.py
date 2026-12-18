@@ -3,9 +3,10 @@ from typing import Any
 
 
 class DataProcessor(ABC):
-    def __init__(self) -> None:
+    def __init__(self, name: str) -> None:
         self._storage: list[tuple[int, str]] = []
         self._count: int = 0
+        self.name = name
 
     @abstractmethod
     def validate(self, data: Any) -> bool:
@@ -23,6 +24,9 @@ class DataProcessor(ABC):
     def remaining(self) -> int:
         return len(self._storage)
 
+    def total(self) -> int:
+        return self._count
+
     def _store(self, items: list[str]) -> None:
         for item in items:
             self._storage.append((self._count, item))
@@ -30,6 +34,9 @@ class DataProcessor(ABC):
 
 
 class NumericProcessor(DataProcessor):
+    def __init__(self) -> None:
+        super().__init__("Numeric Processor")
+
     def _is_number(self, value: Any) -> bool:
         return isinstance(value, (int, float)) and not isinstance(value, bool)
 
@@ -50,6 +57,9 @@ class NumericProcessor(DataProcessor):
 
 
 class TextProcessor(DataProcessor):
+    def __init__(self) -> None:
+        super().__init__("Text Processor")
+
     def validate(self, data: Any) -> bool:
         if isinstance(data, list):
             for item in data:
@@ -66,6 +76,9 @@ class TextProcessor(DataProcessor):
 
 
 class LogProcessor(DataProcessor):
+    def __init__(self) -> None:
+        super().__init__("Log Processor")
+
     def _is_log(self, value: Any) -> bool:
         if not isinstance(value, dict):
             return False
@@ -105,20 +118,75 @@ class DataStream:
                     break
             else:
                 print(
-                    f"DataStream error - Can't process element in stream: {item}"
+                    "DataStream error - "
+                    f"Can't process element in stream: {item}"
                 )
 
     def print_processors_stats(self) -> None:
-        pass
-        # プロセッサごとの累計と残りを表示する
+        print("== DataStream statistics ==")
+        if not self._processors:
+            print("No processor found, no data")
+            return
+        for proc in self._processors:
+            print(
+                f"{proc.name}: total {proc.total()} items processed, "
+                f"remaining {proc.remaining()} on processor"
+            )
 
 
 def main() -> None:
+    print("=== Code Nexus - Data Stream ===")
+    print()
+    print("Initialize Data Stream...")
+
     stream = DataStream()
+    stream.print_processors_stats()
     numeric = NumericProcessor()
+
+    print()
+    print("Registering Numeric Processor")
+    print()
     stream.register_processor(numeric)
-    stream.process_stream(["Hello world", [3.14, -1, 2.71], 42])
-    print(numeric.remaining())
+    data = [
+        "Hello world",
+        [3.14, -1, 2.71],
+        [
+            {
+                "log_level": "WARNING",
+                "log_message": "Telnet access! Use ssh instead",
+            },
+            {"log_level": "INFO", "log_message": "User wil is connected"},
+        ],
+        42,
+        ["Hi", "five"],
+    ]
+    print(f"Send first batch of data on stream: {data}")
+    stream.process_stream(data)
+    stream.print_processors_stats()
+
+    print()
+    print("Registering other data processors")
+    print("Send the same batch again")
+    text = TextProcessor()
+    log = LogProcessor()
+    stream.register_processor(text)
+    stream.register_processor(log)
+    stream.process_stream(data)
+    stream.print_processors_stats()
+
+    print()
+    nb_numeric, nb_text, nb_log = 3, 2, 1
+    print(
+        "Consume some elements from the data processors: "
+        f"Numeric {nb_numeric}, Text {nb_text}, Log {nb_log}"
+    )
+    for _ in range(nb_numeric):
+        numeric.output()
+    for _ in range(nb_text):
+        text.output()
+    for _ in range(nb_log):
+        log.output()
+    stream.print_processors_stats()
 
 
 if __name__ == "__main__":
