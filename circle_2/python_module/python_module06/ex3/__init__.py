@@ -1,3 +1,3 @@
-from .factory import FlameFactory, TransformCreatureFactory
+from .factory import CreatureFactory, FlameFactory, TransformCreatureFactory
 
-__all__ = ["FlameFactory", "TransformCreatureFactory"]
+__all__ = ["CreatureFactory", "FlameFactory", "TransformCreatureFactory"]
