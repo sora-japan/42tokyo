@@ -15,10 +15,10 @@ class CreatureFactory(ABC):
 
 class FlameFactory(CreatureFactory):
     def create_base(self) -> Creature:
-        return Flameling()  # 基本形を作って返す
+        return Flameling()
 
     def create_evolved(self) -> Creature:
-        return Pyrodon()  # 進化形を作って返す
+        return Pyrodon()
 
 
 class TransformCreatureFactory(CreatureFactory):
