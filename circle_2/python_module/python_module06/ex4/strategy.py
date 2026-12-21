@@ -30,11 +30,12 @@ class AggressiveStrategy(BattleStrategy):
         return isinstance(creature, TransformCapability)
 
     def act(self, creature: Creature) -> None:
-        if not isinstance(creature, TransformCapability):
+        if not self.is_valid(creature):
             raise StrategyError(
                 f"Invalid Creature '{creature.name}' "
                 "for this aggressive strategy"
             )
+        assert isinstance(creature, TransformCapability)
         print(creature.transform())
         print(creature.attack())
         print(creature.revert())
