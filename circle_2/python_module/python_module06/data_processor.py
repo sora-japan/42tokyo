@@ -113,6 +113,7 @@ def test_text() -> None:
     print("\nTesting Text Processor...")
     text = TextProcessor()
     print(f" Trying to validate input '42': {text.validate(42)}")
+    print(f" Trying to validate input 'Hello': {text.validate('Hello')}")
     words = ["Hello", "Nexus", "World"]
     print(f" Processing data: {words}")
     text.ingest(words)
@@ -125,6 +126,10 @@ def test_log() -> None:
     print("\nTesting Log Processor...")
     log = LogProcessor()
     print(f" Trying to validate input 'Hello': {log.validate('Hello')}")
+    valid_log = {"log_level": "INFO", "log_message": "User connected"}
+    print(
+        f" Trying to validate input '{valid_log}': {log.validate(valid_log)}"
+    )
     logs = [
         {"log_level": "NOTICE", "log_message": "Connection to server"},
         {"log_level": "ERROR", "log_message": "Unauthorized access!!"},
